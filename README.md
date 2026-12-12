@@ -17,24 +17,21 @@ If the API cannot be reached, the order form falls back to copying the request f
 
 ## Set up the API (once)
 
-You need a Cloudflare account (the domain's DNS is already there) and Node 20 or newer.
+GitHub deploys the API to Cloudflare by itself (`.github/workflows/deploy-api.yml`).
+It runs when `worker/` changes on main, and from the Actions tab with "Run workflow".
+It needs two repository secrets, under Settings > Secrets and variables > Actions:
 
-```sh
-cd worker
-npx wrangler login
-npx wrangler d1 create sadie-orders          # copy the database_id into wrangler.toml
-npx wrangler d1 execute sadie-orders --remote --file=schema.sql
-npx wrangler secret put STUDIO_PASSWORD      # the password Sadie will use
-npx wrangler secret put SESSION_SECRET       # any long random string, e.g. from `openssl rand -hex 32`
-```
+| Secret | Value |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token from the "Edit Cloudflare Workers" template, with "D1: Edit" added. |
+| `STUDIO_PASSWORD` | The password Sadie will type to open the studio. |
+| `CLOUDFLARE_ACCOUNT_ID` | Optional. Only needed if the token can see more than one account. |
 
-Uncomment the `routes` line in `wrangler.toml` so the API answers at `api.signedbysadie.com`, then deploy:
+The workflow creates the `sadie-orders` database, its tables, the Worker, the `api.signedbysadie.com` domain and a login key.
 
-```sh
-npx wrangler deploy
-```
-
-`js/config.js` points the site at `https://api.signedbysadie.com`.
+To deploy by hand instead: `cd worker`, `npx wrangler login`, `npx wrangler d1 create sadie-orders`,
+put the id in `wrangler.toml`, then run `d1 execute sadie-orders --remote --file=schema.sql`,
+`deploy`, and `secret put` for `STUDIO_PASSWORD` and `SESSION_SECRET`.
 
 ## Run it locally
 
