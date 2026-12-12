@@ -22,6 +22,10 @@ main{max-width:760px;margin:auto;padding:28px 18px 64px;display:grid;gap:20px}
 .details dt{color:var(--soft);font-size:14px}
 .details dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .find{display:flex;gap:10px}
+.pay{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px;justify-items:start}
+.pay p{margin:0}
+.btn.venmo{background:#008cff;border-color:#008cff}
+.btn.venmo:hover{background:#0074d4;border-color:#0074d4}
 .keep{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
 @media (max-width:560px){.steps li{font-size:11px}.mock .actions{grid-template-columns:1fr}}
 </style>
@@ -80,6 +84,10 @@ main{max-width:760px;margin:auto;padding:28px 18px 64px;display:grid;gap:20px}
     <section class="card" style="margin-top:20px">
       <h2>Order details</h2>
       <dl class="details" id="details"></dl>
+      <div class="pay" id="payBox" hidden>
+        <p id="payText"></p>
+        <a class="btn venmo" id="payBtn" target="_blank" rel="noopener">Pay with Venmo</a>
+      </div>
     </section>
 
     <p class="keep muted" style="margin-top:20px">Keep this page's link to check on your banner any time. <button class="btn ghost small" id="copyLink">Copy link</button></p>
@@ -134,6 +142,18 @@ function render() {
 
   const rows = [['Occasion', o.occasion], ['Words', o.words], ['Size', o.size], ['Date needed', fmtDate(o.date_needed)], ['Delivery', o.delivery], ['Price', o.price], ['Ideas', o.ideas]];
   $('#details').innerHTML = rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+
+  // Venmo shows once Sadie has set a price.
+  const amount = (o.price.match(/\d+(?:\.\d{1,2})?/) || [])[0];
+  $('#payBox').hidden = !o.price;
+  if (o.price) {
+    const note = `Signed by Sadie banner: ${o.words || o.occasion || o.name}`;
+    const user = (window.SADIE_VENMO || '').replace(/^@/, '');
+    $('#payBtn').href = user
+      ? `https://venmo.com/${encodeURIComponent(user)}?txn=pay${amount ? '&amount=' + amount : ''}&note=${encodeURIComponent(note)}`
+      : 'https://venmo.com/';
+    $('#payText').textContent = `Your banner is ${o.price}. You can pay Sadie on Venmo${user ? ' at @' + user : ''}.`;
+  }
 }
 
 $('#findForm').onsubmit = e => {
