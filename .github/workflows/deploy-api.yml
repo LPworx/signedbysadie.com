@@ -1,0 +1,72 @@
+# Deploys the order API (worker/) to Cloudflare whenever it changes on main.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and STUDIO_PASSWORD.
+# CLOUDFLARE_ACCOUNT_ID is only needed if the token can see more than one account.
+name: Deploy order API
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-api.yml']
+  workflow_dispatch:
+
+concurrency: deploy-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check secrets
+        env:
+          STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+          [ -n "$STUDIO_PASSWORD" ] || { echo "::error::Add the STUDIO_PASSWORD repository secret."; exit 1; }
+
+      - name: Install Wrangler
+        run: npm install --no-save wrangler@4
+
+      - name: Find or create the database
+        run: |
+          id=$(npx wrangler d1 list --json | node -e 'const l=JSON.parse(require("fs").readFileSync(0));const d=l.find(x=>x.name==="sadie-orders");process.stdout.write(d?d.uuid:"")')
+          if [ -z "$id" ]; then
+            npx wrangler d1 create sadie-orders --location wnam
+            id=$(npx wrangler d1 list --json | node -e 'const l=JSON.parse(require("fs").readFileSync(0));process.stdout.write(l.find(x=>x.name==="sadie-orders").uuid)')
+          fi
+          sed -i "s/REPLACE_WITH_ID_FROM_wrangler_d1_create/$id/" wrangler.toml
+          echo "Database id: $id"
+
+      - name: Create or update tables
+        run: npx wrangler d1 execute sadie-orders --remote --file=schema.sql
+
+      - name: Deploy the Worker
+        run: npx wrangler deploy
+
+      - name: Set secrets
+        env:
+          STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
+        run: |
+          printf '%s' "$STUDIO_PASSWORD" | npx wrangler secret put STUDIO_PASSWORD
+          # The login-signing key is made once and then kept, so Sadie stays signed in across deploys.
+          if ! npx wrangler secret list | grep -q SESSION_SECRET; then
+            openssl rand -hex 32 | tr -d '\n' | npx wrangler secret put SESSION_SECRET
+          fi
+
+      - name: Check the API answers
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS https://api.signedbysadie.com/api/health && exit 0
+            sleep 20
+          done
+          echo "::warning::api.signedbysadie.com is not answering yet. A new custom domain can take a few minutes."

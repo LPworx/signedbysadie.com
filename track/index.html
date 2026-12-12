@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your banner | Signed by Sadie</title>
+<link rel="icon" href="../img/logo.jpg">
+<link rel="stylesheet" href="../css/app.css">
+<style>
+main{max-width:760px;margin:auto;padding:28px 18px 64px;display:grid;gap:20px}
+.hello h1{font-size:clamp(30px,6vw,42px)}
+.hello h1 em{font:700 1.15em Script,cursive;font-style:normal;color:var(--rose)}
+.status{font-size:18px;margin:22px 0 0}
+.mock{display:grid;gap:14px}
+.mock img{border-radius:12px;border:1px solid var(--line);width:100%;max-height:70vh;object-fit:contain;background:var(--wall)}
+.mock .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.details{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
+.details dt{color:var(--soft);font-size:14px}
+.details dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.find{display:flex;gap:10px}
+.keep{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+@media (max-width:560px){.steps li{font-size:11px}.mock .actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in"><a class="brand" href="../"><span><img src="../img/logo.jpg" alt=""></span>Signed by Sadie</a></div></div>
+
+<main>
+  <section id="loading" class="card"><p class="muted">Loading your order…</p></section>
+
+  <section id="ask" class="card" hidden>
+    <h1>Find your order</h1>
+    <p class="muted">Paste the link or code Sadie sent you.</p>
+    <form class="find" id="findForm"><input id="codeIn" aria-label="Order link or code" placeholder="Order link or code" required><button class="btn">Open</button></form>
+    <p id="askErr" class="error" role="alert"></p>
+  </section>
+
+  <div id="view" hidden>
+    <section class="card hello">
+      <h1>Hi <em id="hiName"></em>, here is your banner</h1>
+      <ol class="steps" id="steps" aria-label="Order progress"></ol>
+      <p class="status" id="statusText"></p>
+    </section>
+
+    <section class="card mock" id="mockCard" hidden style="margin-top:20px">
+      <h2>Your mock-up</h2>
+      <a id="mockLink" target="_blank" rel="noopener"><img id="mockImg" alt="Mock-up of your banner"></a>
+      <div id="approveBox">
+        <p>Does this look right? Approving lets Sadie start painting.</p>
+        <div class="actions">
+          <button class="btn ok" id="approveBtn">Approve mock-up</button>
+          <button class="btn ghost" id="changeBtn">Ask for changes</button>
+        </div>
+        <form id="changeForm" class="composer" hidden>
+          <label>What would you like changed?<textarea id="changeText" rows="3" required></textarea></label>
+          <div class="row"><button type="button" class="btn ghost small" id="changeCancel">Cancel</button><button class="btn">Send to Sadie</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h2>Messages</h2>
+      <ul class="thread" id="thread" aria-live="polite"></ul>
+      <form class="composer" id="msgForm">
+        <label class="sr" for="msgText" style="position:absolute;left:-9999px">Message to Sadie</label>
+        <textarea id="msgText" rows="2" placeholder="Write a message to Sadie"></textarea>
+        <div class="row">
+          <label class="attach"><input type="file" id="msgFile" accept="image/*">＋ Add a picture</label>
+          <span id="msgThumb"></span>
+          <button class="btn" id="sendBtn">Send</button>
+        </div>
+        <p id="msgErr" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h2>Order details</h2>
+      <dl class="details" id="details"></dl>
+    </section>
+
+    <p class="keep muted" style="margin-top:20px">Keep this page's link to check on your banner any time. <button class="btn ghost small" id="copyLink">Copy link</button></p>
+  </div>
+</main>
+
+<script src="../js/config.js"></script>
+<script src="../js/common.js"></script>
+<script>
+const STATUS = {
+  new: "Sadie has your request. She will message you here to plan your mock-up.",
+  mockup: "Sadie is working on your mock-up. You will see it here when it is ready.",
+  approval: "Your mock-up is ready. Take a look below and approve it or ask for changes.",
+  started: "Your banner is being painted.",
+  complete: "Your banner is finished! Sadie will message you about pickup or shipping.",
+};
+let code = new URLSearchParams(location.search).get('c') || '';
+let state = null, pendingImage = null;
+
+function show(id) { for (const s of ['loading', 'ask', 'view']) $('#' + s).hidden = s !== id; }
+
+async function load(quiet) {
+  try {
+    state = await api('GET', '/api/track/' + encodeURIComponent(code));
+    render(); show('view');
+  } catch (e) {
+    if (quiet) return;
+    show('ask'); $('#askErr').textContent = e.message;
+  }
+}
+
+function render() {
+  const o = state.order, idx = state.stages.findIndex(s => s.id === o.stage);
+  $('#hiName').textContent = o.name.split(' ')[0];
+  document.title = `${o.words || 'Your banner'} | Signed by Sadie`;
+  $('#steps').innerHTML = state.stages.map((s, i) =>
+    `<li class="${i < idx || o.stage === 'complete' ? 'done' : i === idx ? 'now' : ''}"${i === idx ? ' aria-current="step"' : ''}>${esc(s.label)}</li>`).join('');
+  $('#statusText').textContent = STATUS[o.stage] || '';
+
+  const mock = state.messages.find(m => m.id === state.mockup_id);
+  $('#mockCard').hidden = !mock;
+  if (mock) {
+    $('#mockImg').src = $('#mockLink').href = imageUrl(mock.image_id);
+    $('#approveBox').hidden = !state.can_approve;
+    $('#mockCard h2').textContent = o.approved_at && !state.can_approve ? 'Your approved mock-up' : 'Your mock-up';
+  }
+
+  const thread = $('#thread');
+  const atBottom = thread.children.length === 0;
+  thread.innerHTML = renderMessages(state.messages, 'customer');
+  if (atBottom) thread.lastElementChild?.scrollIntoView({ block: 'nearest' });
+
+  const rows = [['Occasion', o.occasion], ['Words', o.words], ['Size', o.size], ['Date needed', fmtDate(o.date_needed)], ['Delivery', o.delivery], ['Price', o.price], ['Ideas', o.ideas]];
+  $('#details').innerHTML = rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+}
+
+$('#findForm').onsubmit = e => {
+  e.preventDefault();
+  const v = $('#codeIn').value.trim();
+  code = (v.match(/[?&]c=([a-z0-9]+)/i) || [, v])[1].toLowerCase();
+  history.replaceState(null, '', '?c=' + code);
+  show('loading'); load();
+};
+
+$('#approveBtn').onclick = async () => {
+  if (!confirm('Approve this mock-up? Sadie will start painting your banner.')) return;
+  $('#approveBtn').disabled = true;
+  try { state = await api('POST', `/api/track/${code}/approve`); render(); toast('Approved! Sadie will start painting.'); }
+  catch (e) { toast(e.message); }
+  $('#approveBtn').disabled = false;
+};
+$('#changeBtn').onclick = () => { $('#changeForm').hidden = false; $('#changeText').focus(); };
+$('#changeCancel').onclick = () => { $('#changeForm').hidden = true; };
+$('#changeForm').onsubmit = async e => {
+  e.preventDefault();
+  try { state = await api('POST', `/api/track/${code}/changes`, { body: $('#changeText').value }); $('#changeText').value = ''; $('#changeForm').hidden = true; render(); toast('Sent. Sadie will update your mock-up.'); }
+  catch (err) { toast(err.message); }
+};
+
+$('#msgFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { pendingImage = await resizeImage(f); $('#msgThumb').innerHTML = `<span class="thumb"><img src="${pendingImage}" alt="Picture to send"><button type="button" aria-label="Remove picture">×</button></span>`; $('#msgThumb button').onclick = () => { pendingImage = null; $('#msgThumb').innerHTML = ''; }; }
+  catch (err) { $('#msgErr').textContent = err.message; }
+};
+$('#msgForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('#msgText').value.trim();
+  if (!text && !pendingImage) return $('#msgText').focus();
+  $('#sendBtn').disabled = true; $('#msgErr').textContent = '';
+  try {
+    state = await api('POST', `/api/track/${code}/messages`, { body: text, image: pendingImage });
+    $('#msgText').value = ''; pendingImage = null; $('#msgThumb').innerHTML = '';
+    render(); $('#thread').lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } catch (err) { $('#msgErr').textContent = err.message; }
+  $('#sendBtn').disabled = false;
+};
+$('#msgText').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#msgForm').requestSubmit(); };
+
+$('#copyLink').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { prompt('Copy this link:', location.href); }
+};
+
+if (code) load(); else show('ask');
+setInterval(() => { if (code && !document.hidden && state) load(true); }, 30000);
+</script>
+</body>
+</html>

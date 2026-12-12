@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fffaf3">
+<title>Studio | Signed by Sadie</title>
+<link rel="icon" href="../img/logo.jpg">
+<link rel="stylesheet" href="../css/app.css">
+<style>
+body{min-height:100vh}
+.login{max-width:380px;margin:12vh auto;padding:0 18px;text-align:center}
+.login .mark{width:96px;height:96px;border-radius:50%;overflow:hidden;margin:0 auto 18px}
+.login .mark img{transform:scale(1.12)}
+.login form{display:grid;gap:12px;text-align:left;margin-top:18px}
+
+.bar-actions{display:flex;gap:8px;align-items:center}
+main{max-width:1180px;margin:auto;padding:22px 18px 60px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{margin:0;font-size:32px;margin-right:auto}
+.search{max-width:240px}
+.chips{display:none;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--white);border-radius:30px;padding:8px 14px;font:600 14px Body,sans-serif;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paint)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:#e7eae5;border-radius:16px;padding:12px;min-height:160px}
+.col h2{font:600 14px Body,sans-serif;display:flex;justify-content:space-between;margin:2px 4px 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.col .empty{font-size:14px;color:var(--soft);text-align:center;padding:16px 6px}
+.o{display:block;width:100%;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;cursor:pointer;font:inherit;color:inherit;position:relative}
+.o:hover{border-color:var(--kraft)}
+.o b{display:block;font-size:16px;padding-right:28px}
+.o .w{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o .due{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--wall)}
+.o .due.soon{background:#fdebd3;color:var(--warn)}
+.o .due.late{background:#f8d7da;color:#a3262f}
+.o .badge{position:absolute;top:10px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--rose);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 6px}
+.archived-link{margin-top:22px;text-align:center}
+@media (max-width:900px){
+  .chips{display:flex}
+  .board{grid-template-columns:1fr}
+  .col{display:none;background:none;padding:0}
+  .col.active{display:block}
+  .col h2{display:none}
+  .search{max-width:none;order:3;flex-basis:100%}
+}
+
+/* order drawer */
+.scrim{position:fixed;inset:0;background:rgba(63,45,38,.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--paint);z-index:21;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.drawer header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--white)}
+.drawer header h2{margin:0;font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--wall);font-size:22px;cursor:pointer;color:var(--ink);flex:none}
+.drawer .body{overflow:auto;padding:18px;display:grid;gap:16px;align-content:start}
+.stagepick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stagepick button{border:1px solid var(--line);background:var(--white);border-radius:10px;padding:10px 4px;font:600 13px Body,sans-serif;color:var(--ink);cursor:pointer}
+.stagepick button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--paint)}
+.hint{background:var(--blush);border-radius:12px;padding:12px 14px;font-size:15px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.drawer .thread{max-height:none}
+.mockcheck{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.mockcheck input{width:20px;height:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2 .full{grid-column:1/-1}
+details.card summary{cursor:pointer;font:500 20px Display,serif}
+details.card[open] summary{margin-bottom:14px}
+.danger{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.btn.del{background:transparent;color:#a3262f;border-color:transparent}
+@media (max-width:560px){.stagepick{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--paint);color:var(--ink)}
+dialog::backdrop{background:rgba(63,45,38,.4)}
+dialog form{padding:22px}
+dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<section class="login" id="loginView" hidden>
+  <div class="mark"><img src="../img/logo.jpg" alt=""></div>
+  <h1>Sadie's studio</h1>
+  <p class="muted">Orders, mock-ups and messages in one place.</p>
+  <form id="loginForm">
+    <label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="btn block">Open studio</button>
+    <p id="loginErr" class="error" role="alert"></p>
+  </form>
+</section>
+
+<div id="appView" hidden>
+  <div class="topbar"><div class="in">
+    <a class="brand" href="./"><span><img src="../img/logo.jpg" alt=""></span>Studio</a>
+    <div class="bar-actions"><a class="btn ghost small" href="../" target="_blank" rel="noopener">Website</a><button class="btn ghost small" id="logout">Sign out</button></div>
+  </div></div>
+  <main>
+    <div class="top">
+      <h1 id="boardTitle">Orders</h1>
+      <input class="search" id="search" type="search" placeholder="Search orders" aria-label="Search orders">
+      <button class="btn" id="newBtn">＋ New order</button>
+    </div>
+    <div class="chips" id="chips" role="toolbar" aria-label="Show stage"></div>
+    <div class="board" id="board"></div>
+    <p class="archived-link"><button class="btn ghost small" id="archToggle">Show archived orders</button></p>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="dName" role="dialog" aria-modal="true">
+  <header><h2 id="dName"></h2><button class="x" id="dClose" aria-label="Close">×</button></header>
+  <div class="body">
+    <div>
+      <div class="stagepick" id="stagepick" role="group" aria-label="Stage"></div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="quick">
+      <button class="btn small" id="copyLink">Copy customer link</button>
+      <a class="btn ghost small" id="dmLink" target="_blank" rel="noopener" hidden>Message on Instagram</a>
+      <a class="btn ghost small" id="openTrack" target="_blank" rel="noopener">View as customer</a>
+    </div>
+
+    <section class="card">
+      <h3>Messages</h3>
+      <ul class="thread" id="dThread"></ul>
+      <form class="composer" id="dForm">
+        <textarea id="dText" rows="2" placeholder="Write to the customer" aria-label="Message"></textarea>
+        <div class="row">
+          <label class="attach"><input type="file" id="dFile" accept="image/*">＋ Add picture</label>
+          <span id="dThumb"></span>
+        </div>
+        <label class="mockcheck" id="mockWrap" hidden><input type="checkbox" id="dMock"> This is the mock-up. Ask the customer to approve it.</label>
+        <div class="row"><button class="btn" id="dSend">Send</button></div>
+        <p id="dErr" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <details class="card" id="detailsBox" open>
+      <summary>Order details</summary>
+      <form id="eForm" class="grid2">
+        <label>Name<input name="name" required></label>
+        <label>Instagram, TikTok, phone or email<input name="contact"></label>
+        <label>Occasion<input name="occasion"></label>
+        <label>Date needed<input type="date" name="date_needed"></label>
+        <label class="full">Words on the banner<input name="words"></label>
+        <label>Size<select name="size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
+        <label>Delivery<select name="delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
+        <label>Price<input name="price" placeholder="$"></label>
+        <label class="full">Colors and ideas<textarea name="ideas" rows="3"></textarea></label>
+        <label class="full">Private notes (only you see these)<textarea name="notes" rows="3"></textarea></label>
+        <div class="full"><button class="btn">Save details</button></div>
+      </form>
+    </details>
+
+    <div class="danger">
+      <button class="btn ghost small" id="archBtn">Archive</button>
+      <button class="btn del small" id="delBtn">Delete order</button>
+    </div>
+  </div>
+</aside>
+
+<dialog id="newDlg">
+  <form id="newForm" class="grid2">
+    <h2 class="full" style="margin:0">New order</h2>
+    <p class="full muted" style="margin:0">For an order that came in by DM. You get a link to send the customer.</p>
+    <label>Name<input name="name" required></label>
+    <label>Instagram, TikTok, phone or email<input name="contact" placeholder="@handle"></label>
+    <label>Occasion<input name="occasion"></label>
+    <label>Date needed<input type="date" name="date_needed"></label>
+    <label class="full">Words on the banner<input name="words"></label>
+    <label>Size<select name="size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
+    <label>Delivery<select name="delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
+    <label class="full">Colors and ideas<textarea name="ideas" rows="2"></textarea></label>
+    <div class="actions full"><button type="button" class="btn ghost" id="newCancel">Cancel</button><button class="btn">Add order</button></div>
+  </form>
+</dialog>
+
+<script src="../js/config.js"></script>
+<script src="../js/common.js"></script>
+<script>
+const HINTS = {
+  new: 'New request. Reply to plan the design, then move it to Mock-up.',
+  mockup: 'Add a picture of the mock-up and tick "This is the mock-up" to send it for approval.',
+  approval: 'Waiting for the customer to approve the mock-up.',
+  started: 'Approved. Time to paint! Move it to Complete when it is done.',
+  complete: 'Finished. Let the customer know about pickup or shipping, then archive it.',
+};
+let token = localStorage.getItem('sadieStudio') || '';
+let orders = [], stages = [], active = 'new', showArchived = false, current = null, pendingImage = null, query = '';
+
+const call = (m, p, b) => api(m, p, b, token).catch(e => { if (e.status === 401) signOut(); throw e; });
+const trackUrl = code => new URL('../track/?c=' + code, location.href).href;
+
+function signOut() { token = ''; localStorage.removeItem('sadieStudio'); $('#appView').hidden = true; $('#loginView').hidden = false; closeDrawer(); }
+
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  try { const r = await api('POST', '/api/studio/login', { password: $('#pw').value }); token = r.token; localStorage.setItem('sadieStudio', token); $('#pw').value = ''; start(); }
+  catch (err) { $('#loginErr').textContent = err.message; }
+};
+$('#logout').onclick = signOut;
+
+async function start() {
+  $('#loginView').hidden = true; $('#appView').hidden = false;
+  await refresh();
+  const open = new URLSearchParams(location.hash.slice(1)).get('order');
+  if (open) openOrder(open);
+}
+
+async function refresh() {
+  try { const r = await call('GET', '/api/studio/orders' + (showArchived ? '?archived=1' : '')); orders = r.orders; stages = r.stages; renderBoard(); }
+  catch (e) { if (e.status !== 401) toast(e.message); }
+}
+
+function cardHtml(o) {
+  const n = daysUntil(o.date_needed);
+  const cls = n === null || o.stage === 'complete' ? '' : n < 0 ? 'late' : n <= 5 ? 'soon' : '';
+  return `<li><button class="o" data-id="${o.id}">
+    ${o.unread ? `<span class="badge" aria-label="${o.unread} new messages">${o.unread}</span>` : ''}
+    <b>${esc(o.name)}</b><span class="w">${esc(o.words || o.occasion || 'No words yet')}</span>
+    <span class="w">${esc([o.occasion, o.size].filter(Boolean).join(' · '))}</span>
+    <span class="due ${cls}">${o.stage === 'complete' ? (o.date_needed ? fmtDate(o.date_needed) : 'Done') : dueText(o.date_needed)}</span>
+  </button></li>`;
+}
+
+function renderBoard() {
+  const q = query.toLowerCase();
+  const list = orders.filter(o => !q || [o.name, o.contact, o.words, o.occasion].join(' ').toLowerCase().includes(q));
+  $('#boardTitle').textContent = showArchived ? 'Archived orders' : 'Orders';
+  $('#archToggle').textContent = showArchived ? 'Back to current orders' : 'Show archived orders';
+  $('#chips').innerHTML = stages.map(s => {
+    const c = list.filter(o => o.stage === s.id).length;
+    const u = list.filter(o => o.stage === s.id && o.unread).length;
+    return `<button data-s="${s.id}" aria-pressed="${s.id === active}">${esc(s.label)} ${c}${u ? ' •' : ''}</button>`;
+  }).join('');
+  $('#board').innerHTML = stages.map(s => {
+    const items = list.filter(o => o.stage === s.id);
+    return `<section class="col ${s.id === active ? 'active' : ''}" aria-label="${esc(s.label)}"><h2>${esc(s.label)}<span>${items.length}</span></h2>
+      <ul>${items.map(cardHtml).join('') || '<li class="empty">Nothing here</li>'}</ul></section>`;
+  }).join('');
+}
+
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { active = b.dataset.s; renderBoard(); } };
+$('#board').onclick = e => { const b = e.target.closest('.o'); if (b) openOrder(b.dataset.id); };
+$('#search').oninput = e => { query = e.target.value; renderBoard(); };
+$('#archToggle').onclick = () => { showArchived = !showArchived; refresh(); };
+
+// ----- order drawer -----
+async function openOrder(id) {
+  try {
+    const r = await call('GET', '/api/studio/orders/' + id);
+    current = r; renderDrawer();
+    $('#drawer').hidden = $('#scrim').hidden = false;
+    history.replaceState(null, '', '#order=' + id);
+    $('#dThread').lastElementChild?.scrollIntoView({ block: 'nearest' });
+    const o = orders.find(x => x.id === id); if (o && o.unread) { o.unread = 0; renderBoard(); }
+  } catch (e) { toast(e.message); }
+}
+function closeDrawer() { $('#drawer').hidden = $('#scrim').hidden = true; current = null; history.replaceState(null, '', location.pathname); clearPending(); }
+$('#dClose').onclick = $('#scrim').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('#newDlg').open) closeDrawer(); });
+
+function contactLink(c) {
+  c = (c || '').trim();
+  if (/^@?[A-Za-z0-9._]{2,30}$/.test(c) && !/^\d+$/.test(c)) return { href: 'https://ig.me/m/' + c.replace(/^@/, ''), label: 'Message on Instagram' };
+  if (/^\S+@\S+\.\S+$/.test(c)) return { href: 'mailto:' + c, label: 'Email customer' };
+  if (/^[+\d][\d\s().-]{6,}$/.test(c)) return { href: 'sms:' + c.replace(/[^\d+]/g, ''), label: 'Text customer' };
+  return null;
+}
+
+function renderDrawer(full = true) {
+  const o = current.order;
+  $('#dName').textContent = o.name;
+  $('#stagepick').innerHTML = current.stages.map(s => `<button data-s="${s.id}" aria-pressed="${s.id === o.stage}">${esc(s.label)}</button>`).join('');
+  $('#hint').textContent = HINTS[o.stage];
+  const link = contactLink(o.contact);
+  $('#dmLink').hidden = !link; if (link) { $('#dmLink').href = link.href; $('#dmLink').textContent = link.label; }
+  $('#openTrack').href = trackUrl(o.code);
+  $('#dThread').innerHTML = renderMessages(current.messages, 'sadie');
+  if (!full) return;
+  const f = $('#eForm');
+  for (const el of f.elements) if (el.name) {
+    const v = o[el.name] ?? '';
+    if (el.tagName === 'SELECT' && v && ![...el.options].some(op => op.value === v)) el.add(new Option(v));
+    el.value = v;
+  }
+  $('#archBtn').textContent = o.archived ? 'Move back to orders' : 'Archive';
+}
+
+$('#stagepick').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.s === current.order.stage) return;
+  try { current = await call('PATCH', '/api/studio/orders/' + current.order.id, { stage: b.dataset.s }); renderDrawer(); active = b.dataset.s; refresh(); }
+  catch (err) { toast(err.message); }
+};
+
+$('#copyLink').onclick = async () => {
+  const url = trackUrl(current.order.code);
+  const text = `Hi ${current.order.name.split(' ')[0]}! You can follow your banner, see your mock-up and message me here: ${url}`;
+  try { await navigator.clipboard.writeText(text); toast('Link copied. Paste it into your DM.'); } catch { prompt('Copy this message:', text); }
+};
+
+function clearPending() { pendingImage = null; $('#dThumb').innerHTML = ''; $('#mockWrap').hidden = true; $('#dMock').checked = false; }
+$('#dFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    pendingImage = await resizeImage(f);
+    $('#dThumb').innerHTML = `<span class="thumb"><img src="${pendingImage}" alt="Picture to send"><button type="button" aria-label="Remove picture">×</button></span>`;
+    $('#dThumb button').onclick = clearPending;
+    $('#mockWrap').hidden = false;
+    $('#dMock').checked = ['new', 'mockup'].includes(current.order.stage);
+  } catch (err) { $('#dErr').textContent = err.message; }
+};
+$('#dForm').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('#dText').value.trim();
+  if (!text && !pendingImage) return $('#dText').focus();
+  $('#dSend').disabled = true; $('#dErr').textContent = '';
+  try {
+    const mock = pendingImage && $('#dMock').checked;
+    current = await call('POST', `/api/studio/orders/${current.order.id}/messages`, { body: text, image: pendingImage, mockup: mock });
+    $('#dText').value = ''; clearPending(); renderDrawer();
+    $('#dThread').lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (mock) { toast('Mock-up sent for approval'); active = 'approval'; }
+    refresh();
+  } catch (err) { $('#dErr').textContent = err.message; }
+  $('#dSend').disabled = false;
+};
+$('#dText').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#dForm').requestSubmit(); };
+
+$('#eForm').onsubmit = async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  try { current = await call('PATCH', '/api/studio/orders/' + current.order.id, data); renderDrawer(); refresh(); toast('Saved'); }
+  catch (err) { toast(err.message); }
+};
+$('#archBtn').onclick = async () => {
+  const archived = !current.order.archived;
+  try { await call('PATCH', '/api/studio/orders/' + current.order.id, { archived }); toast(archived ? 'Archived' : 'Moved back to orders'); closeDrawer(); refresh(); }
+  catch (err) { toast(err.message); }
+};
+$('#delBtn').onclick = async () => {
+  if (!confirm(`Delete ${current.order.name}'s order and all its messages? This cannot be undone.`)) return;
+  try { await call('DELETE', '/api/studio/orders/' + current.order.id); toast('Deleted'); closeDrawer(); refresh(); }
+  catch (err) { toast(err.message); }
+};
+
+// ----- new order -----
+$('#newBtn').onclick = () => { $('#newForm').reset(); $('#newDlg').showModal(); };
+$('#newCancel').onclick = () => $('#newDlg').close();
+$('#newForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await call('POST', '/api/studio/orders', Object.fromEntries(new FormData(e.target)));
+    $('#newDlg').close(); active = 'new'; await refresh(); openOrder(r.id);
+  } catch (err) { toast(err.message); }
+};
+
+// Check for new messages every 30 seconds while the page is open.
+setInterval(async () => {
+  if (!token || document.hidden) return;
+  await refresh();
+  if (current && !$('#dText').value && !pendingImage) {
+    try { const r = await call('GET', '/api/studio/orders/' + current.order.id); if (r.messages.length !== current.messages.length || r.order.stage !== current.order.stage) { current = r; renderDrawer(false); } } catch {}
+  }
+}, 30000);
+
+if (token) start(); else $('#loginView').hidden = false;
+</script>
+</body>
+</html>

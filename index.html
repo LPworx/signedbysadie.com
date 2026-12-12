@@ -176,6 +176,8 @@ form label{display:grid;gap:6px;font-weight:600;font-size:15px}
 form .full{grid-column:1/-1}
 form input,form select,form textarea{font:16px Body,sans-serif;padding:11px 13px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--wall);color:var(--ink)}
 form button{justify-self:start}
+form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#sent h3{margin-bottom:8px}
 #result{display:none;grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
 #result textarea{height:160px;margin-bottom:14px}
 @media (max-width:860px){#order .wrap{grid-template-columns:1fr;gap:28px}form{grid-template-columns:1fr;padding:22px}}
@@ -184,18 +186,25 @@ form button{justify-self:start}
   <div class="wrap">
     <div>
       <h2>Start an order</h2>
-      <p class="note">Fill in the details, then copy your request and send it to Sadie in an Instagram message. She will reply there to plan your banner.</p>
+      <p class="note">Fill in the details and send your request. You will get your own order page where you can see your mock-up, approve it and message Sadie.</p>
       <p class="note">Custom banners for any occasion.</p>
     </div>
     <form id="f">
       <label>Your name<input name="Name" autocomplete="name" required></label>
-      <label>Occasion<input name="Occasion" placeholder="Birthday, homecoming" required></label>
+      <label>Instagram or TikTok<input name="Contact" placeholder="@yourhandle" required></label>
+      <label class="full">Occasion<input name="Occasion" placeholder="Birthday, homecoming" required></label>
       <label class="full">Words on the banner<input name="Words" id="fwords" required></label>
       <label>Size<select name="Size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
       <label>Date needed<input type="date" name="Date needed" required></label>
       <label class="full">Delivery<select name="Delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
       <label class="full">Colors and ideas<textarea name="Ideas" rows="3" placeholder="Theme, colors, pictures you love"></textarea></label>
-      <button class="btn" type="submit">Copy my request</button>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit" id="sendOrder">Send my request</button>
+      <div id="sent" class="full" hidden>
+        <h3>Thank you! Sadie has your request.</h3>
+        <p>Your order page is ready. Bookmark it to see your mock-up, approve it and message Sadie. She will reply there.</p>
+        <a class="btn" id="trackLink" href="track/">Open my order page</a>
+      </div>
       <div id="result">
         <p id="status" role="status" style="font-weight:600"></p>
         <textarea id="msg" readonly aria-label="Your order request"></textarea>
@@ -224,16 +233,35 @@ footer small{display:block;width:100%;margin-top:18px;color:#bfb2a8}
   </div>
 </footer>
 
+<script src="js/config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 $('words').oninput=e=>{const v=e.target.value;$('painted').textContent=v||'Happy Birthday!';$('fwords').value=v};
-$('f').onsubmit=async e=>{
-  e.preventDefault();
-  const text="Hi Sadie! I'd like to order a banner.\n"+[...new FormData(e.target)].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
+const FIELDS={Name:'name',Contact:'contact',Occasion:'occasion',Words:'words',Size:'size','Date needed':'date_needed',Delivery:'delivery',Ideas:'ideas',website:'website'};
+// Old way, used if the order system cannot be reached: copy the request for an Instagram DM.
+async function copyRequest(form){
+  const text="Hi Sadie! I'd like to order a banner.\n"+[...new FormData(form)].filter(x=>x[1]&&x[0]!=='website').map(x=>x[0]+': '+x[1]).join('\n');
   $('msg').value=text;$('result').style.display='block';
   try{await navigator.clipboard.writeText(text);$('status').textContent='Copied. Paste it into a message to @signedbysadie.'}
   catch{$('msg').select();$('status').textContent='Copy the text below, then paste it into a message to @signedbysadie.'}
   $('result').scrollIntoView({block:'nearest'});
+}
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.target,btn=$('sendOrder'),data={};
+  for(const [k,v] of new FormData(form)) if(FIELDS[k]) data[FIELDS[k]]=v;
+  btn.disabled=true;btn.textContent='Sending…';
+  try{
+    const r=await fetch(window.SADIE_API+'/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===400){alert(j.error||'Please check the form.');return}
+    if(!r.ok||!j.code) throw new Error('unavailable');
+    const url='track/?c='+j.code;
+    $('trackLink').href=url;
+    $('sent').hidden=false;
+    location.href=url;
+  }catch{await copyRequest(form)}
+  finally{btn.disabled=false;btn.textContent='Send my request'}
 };
 </script>
 </body>
