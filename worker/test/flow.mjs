@@ -10,11 +10,13 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 
 let r = await call('POST', '/api/orders', { name: '' , contact: 'x'});
 assert.equal(r.status, 400, 'name required');
-r = await call('POST', '/api/orders', { name: 'Kate', contact: '@kate', occasion: 'Birthday', words: 'Happy 16th Kate!', size: '3 x 6 ft', date_needed: '2027-01-20', delivery: 'Pickup in Cedar City', ideas: 'Pink and gold' });
+assert.equal((await call('POST', '/api/orders', { name: 'Kate', contact: '@kate' })).status, 400, 'email required');
+r = await call('POST', '/api/orders', { name: 'Kate', contact: 'kate@example.com', photos: [PNG, PNG], occasion: 'Birthday', words: 'Happy 16th Kate!', size: '3 x 6 ft', date_needed: '2027-01-20', delivery: 'Pickup in Cedar City', ideas: 'Pink and gold' });
 assert.equal(r.status, 201); const code = r.data.code; assert.match(code, /^[a-z0-9]{16}$/);
 
 r = await call('GET', '/api/track/' + code); assert.equal(r.status, 200);
-assert.equal(r.data.order.stage, 'new'); assert.equal(r.data.can_approve, false); assert.equal(r.data.order.notes, undefined, 'private notes hidden');
+assert.equal(r.data.order.stage, 'new'); assert.equal(r.data.can_approve, false);
+assert.equal(r.data.messages.filter(m => m.image_id && m.sender === 'customer').length, 2, 'reference photos saved'); assert.equal(r.data.order.notes, undefined, 'private notes hidden');
 assert.equal((await call('GET', '/api/track/doesnotexist1')).status, 404);
 assert.equal((await call('POST', '/api/track/' + code + '/approve')).status, 409, 'nothing to approve yet');
 
@@ -26,9 +28,9 @@ r = await call('POST', '/api/studio/login', { password: PASSWORD }); assert.equa
 assert.equal((await call('GET', '/api/studio/orders', null, T.replace(/.$/, c => c === 'a' ? 'b' : 'a'))).status, 401, 'tampered token');
 
 r = await call('GET', '/api/studio/orders', null, T);
-const row = r.data.orders.find(o => o.code === code); assert.ok(row); assert.equal(row.unread, 1);
+const row = r.data.orders.find(o => o.code === code); assert.ok(row); assert.equal(row.unread, 3);
 const id = row.id;
-r = await call('GET', '/api/studio/orders/' + id, null, T); assert.equal(r.data.messages.length, 2);
+r = await call('GET', '/api/studio/orders/' + id, null, T); assert.equal(r.data.messages.length, 4);
 r = await call('GET', '/api/studio/orders', null, T); assert.equal(r.data.orders.find(o => o.id === id).unread, 0, 'read after opening');
 
 r = await call('PATCH', '/api/studio/orders/' + id, { stage: 'mockup', price: '$60', notes: 'Use the gold paint' }, T);
@@ -55,4 +57,5 @@ r = await call('GET', '/api/studio/orders?archived=1', null, T); assert.ok(r.dat
 
 r = await call('POST', '/api/orders', { name: 'Bot', contact: 'x', website: 'spam.example' }); assert.equal(r.status, 201);
 r = await call('GET', '/api/studio/orders', null, T); assert.ok(!r.data.orders.some(o => o.name === 'Bot'), 'honeypot');
+assert.equal((await call('POST', '/api/orders', { name: 'Many', contact: 'a@b.co', photos: [PNG, PNG, PNG, PNG] })).status, 400, 'max 3 photos');
 console.log('All flow checks passed');

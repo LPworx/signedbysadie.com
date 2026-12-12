@@ -25,6 +25,7 @@ It needs two repository secrets, under Settings > Secrets and variables > Action
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | A Cloudflare API token from the "Edit Cloudflare Workers" template, with "D1: Edit" added. |
 | `STUDIO_PASSWORD` | The password Sadie will type to open the studio. |
+| `RESEND_API_KEY` | Optional. Turns on the order-received email. Verify signedbysadie.com in Resend first. |
 | `CLOUDFLARE_ACCOUNT_ID` | Optional. Only needed if the token can see more than one account. |
 
 The workflow creates the `sadie-orders` database, its tables, the Worker, the `api.signedbysadie.com` domain and a login key.

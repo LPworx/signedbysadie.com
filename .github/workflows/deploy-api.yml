@@ -1,5 +1,6 @@
 # Deploys the order API (worker/) to Cloudflare whenever it changes on main.
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN and STUDIO_PASSWORD.
+# RESEND_API_KEY turns on order emails.
 # CLOUDFLARE_ACCOUNT_ID is only needed if the token can see more than one account.
 name: Deploy order API
 
@@ -56,8 +57,10 @@ jobs:
       - name: Set secrets
         env:
           STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           printf '%s' "$STUDIO_PASSWORD" | npx wrangler secret put STUDIO_PASSWORD
+          if [ -n "$RESEND_API_KEY" ]; then printf '%s' "$RESEND_API_KEY" | npx wrangler secret put RESEND_API_KEY; fi
           # The login-signing key is made once and then kept, so Sadie stays signed in across deploys.
           if ! npx wrangler secret list | grep -q SESSION_SECRET; then
             openssl rand -hex 32 | tr -d '\n' | npx wrangler secret put SESSION_SECRET
