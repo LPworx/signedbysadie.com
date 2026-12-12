@@ -29,7 +29,7 @@ export const STAGE_LABELS = {
 const LIMITS = { name: 80, contact: 120, occasion: 80, words: 200, size: 40, date_needed: 20, delivery: 60, ideas: 2000, price: 40, notes: 4000, body: 4000 };
 const ORDER_FIELDS = ['name', 'contact', 'occasion', 'words', 'size', 'date_needed', 'delivery', 'ideas'];
 const MAX_IMAGE_BYTES = 1_500_000;
-const SESSION_DAYS = 60;
+const SESSION_DAYS = 365; // the studio app stays signed in for a year on Sadie's phone
 
 export default {
   async fetch(req, env) {

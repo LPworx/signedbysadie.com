@@ -2,14 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#fffaf3">
+<meta name="theme-color" content="#ffffff">
 <title>Studio | Signed by Sadie</title>
-<link rel="icon" href="../img/logo.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../img/icons/studio-192.png">
+<link rel="apple-touch-icon" href="../img/icons/studio-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="../css/app.css">
 <style>
-body{min-height:100vh}
+body{min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+body.locked{overflow:hidden}
+body.locked #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.topbar{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}
+.topbar .in{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}
+.install{display:flex;gap:12px;align-items:center;background:var(--blush);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.install p{margin:0;flex:1}
+.install .x{width:32px;height:32px;font-size:18px;background:transparent}
+@media (max-width:900px){.top h1{font-size:28px}.bar-actions .btn{padding:6px 12px}}
 .login{max-width:380px;margin:12vh auto;padding:0 18px;text-align:center}
 .login .mark{width:96px;height:96px;border-radius:50%;overflow:hidden;margin:0 auto 18px}
 .login .mark img{transform:scale(1.12)}
@@ -49,10 +64,22 @@ main{max-width:1180px;margin:auto;padding:22px 18px 60px}
 /* order drawer */
 .scrim{position:fixed;inset:0;background:rgba(63,45,38,.35);z-index:20}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--paint);z-index:21;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.15)}
-.drawer header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--white)}
+.drawer header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--white)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--white);border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:12px;font:600 15px Body,sans-serif;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--rose);border-bottom-color:var(--rose)}
+.dock{margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--white);border-top:1px solid var(--line);gap:8px}
+.dock .bar{display:flex;gap:8px;align-items:flex-end}
+.dock textarea{flex:1;min-height:46px;max-height:140px;border-radius:24px;padding:12px 16px;resize:none;line-height:1.35}
+.dock .send{flex:none}
+.dock .pending{display:flex;gap:12px;align-items:center}
+.dock .error:empty{display:none}
+.attach.icon{flex:none;width:46px;height:46px;border-radius:50%;background:var(--wall);justify-content:center;font-size:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.x.back{font-size:30px;line-height:1;padding-bottom:4px}
 .drawer header h2{margin:0;font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .x{width:40px;height:40px;border-radius:50%;border:0;background:var(--wall);font-size:22px;cursor:pointer;color:var(--ink);flex:none}
-.drawer .body{overflow:auto;padding:18px;display:grid;gap:16px;align-content:start}
+.drawer .body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:grid;gap:14px;align-content:start}
 .stagepick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .stagepick button{border:1px solid var(--line);background:var(--white);border-radius:10px;padding:10px 4px;font:600 13px Body,sans-serif;color:var(--ink);cursor:pointer}
 .stagepick button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--paint)}
@@ -94,6 +121,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
     <div class="bar-actions"><a class="btn ghost small" href="../" target="_blank" rel="noopener">Website</a><button class="btn ghost small" id="logout">Sign out</button></div>
   </div></div>
   <main>
+    <div class="install" id="installTip" hidden>
+      <p id="installText"></p>
+      <button class="btn small" id="installBtn" hidden>Install</button>
+      <button class="x" id="installClose" aria-label="Hide this tip">×</button>
+    </div>
     <div class="top">
       <h1 id="boardTitle">Orders</h1>
       <input class="search" id="search" type="search" placeholder="Search orders" aria-label="Search orders">
@@ -107,50 +139,52 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-labelledby="dName" role="dialog" aria-modal="true">
-  <header><h2 id="dName"></h2><button class="x" id="dClose" aria-label="Close">×</button></header>
-  <div class="body">
-    <div>
-      <div class="stagepick" id="stagepick" role="group" aria-label="Stage"></div>
-    </div>
+  <header>
+    <button class="x back" id="dClose" aria-label="Back to orders">‹</button>
+    <h2 id="dName"></h2>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tChat" aria-selected="true" aria-controls="pChat">Messages</button>
+    <button role="tab" id="tInfo" aria-selected="false" aria-controls="pInfo">Details</button>
+  </div>
+
+  <div class="body" id="pChat" role="tabpanel" aria-labelledby="tChat">
+    <div class="stagepick" id="stagepick" role="group" aria-label="Stage"></div>
     <p class="hint" id="hint"></p>
+    <ul class="thread" id="dThread"></ul>
+  </div>
+  <form class="composer dock" id="dForm">
+    <div class="pending" id="pending" hidden>
+      <span id="dThumb"></span>
+      <label class="mockcheck" id="mockWrap"><input type="checkbox" id="dMock"> This is the mock-up. Ask the customer to approve it.</label>
+    </div>
+    <div class="bar">
+      <label class="attach icon" title="Add picture"><input type="file" id="dFile" accept="image/*"><span aria-hidden="true">＋</span><span class="sr">Add picture</span></label>
+      <textarea id="dText" rows="1" placeholder="Message" aria-label="Message"></textarea>
+      <button class="btn send" id="dSend" aria-label="Send">Send</button>
+    </div>
+    <p id="dErr" class="error" role="alert"></p>
+  </form>
+
+  <div class="body" id="pInfo" role="tabpanel" aria-labelledby="tInfo" hidden>
     <div class="quick">
       <button class="btn small" id="copyLink">Copy customer link</button>
       <a class="btn ghost small" id="dmLink" target="_blank" rel="noopener" hidden>Message on Instagram</a>
       <a class="btn ghost small" id="openTrack" target="_blank" rel="noopener">View as customer</a>
     </div>
-
-    <section class="card">
-      <h3>Messages</h3>
-      <ul class="thread" id="dThread"></ul>
-      <form class="composer" id="dForm">
-        <textarea id="dText" rows="2" placeholder="Write to the customer" aria-label="Message"></textarea>
-        <div class="row">
-          <label class="attach"><input type="file" id="dFile" accept="image/*">＋ Add picture</label>
-          <span id="dThumb"></span>
-        </div>
-        <label class="mockcheck" id="mockWrap" hidden><input type="checkbox" id="dMock"> This is the mock-up. Ask the customer to approve it.</label>
-        <div class="row"><button class="btn" id="dSend">Send</button></div>
-        <p id="dErr" class="error" role="alert"></p>
-      </form>
-    </section>
-
-    <details class="card" id="detailsBox" open>
-      <summary>Order details</summary>
-      <form id="eForm" class="grid2">
-        <label>Name<input name="name" required></label>
-        <label>Instagram, TikTok, phone or email<input name="contact"></label>
-        <label>Occasion<input name="occasion"></label>
-        <label>Date needed<input type="date" name="date_needed"></label>
-        <label class="full">Words on the banner<input name="words"></label>
-        <label>Size<select name="size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
-        <label>Delivery<select name="delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
-        <label>Price<input name="price" placeholder="$"></label>
-        <label class="full">Colors and ideas<textarea name="ideas" rows="3"></textarea></label>
-        <label class="full">Private notes (only you see these)<textarea name="notes" rows="3"></textarea></label>
-        <div class="full"><button class="btn">Save details</button></div>
-      </form>
-    </details>
-
+    <form id="eForm" class="grid2 card">
+      <label>Name<input name="name" required></label>
+      <label>Email, phone or handle<input name="contact" autocomplete="off"></label>
+      <label>Occasion<input name="occasion"></label>
+      <label>Date needed<input type="date" name="date_needed"></label>
+      <label class="full">Words on the banner<input name="words"></label>
+      <label>Size<select name="size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
+      <label>Delivery<select name="delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
+      <label>Price<input name="price" placeholder="$" inputmode="decimal"></label>
+      <label class="full">Colors and ideas<textarea name="ideas" rows="3"></textarea></label>
+      <label class="full">Private notes (only you see these)<textarea name="notes" rows="3"></textarea></label>
+      <div class="full"><button class="btn block">Save details</button></div>
+    </form>
     <div class="danger">
       <button class="btn ghost small" id="archBtn">Archive</button>
       <button class="btn del small" id="delBtn">Delete order</button>
@@ -249,15 +283,33 @@ $('#archToggle').onclick = () => { showArchived = !showArchived; refresh(); };
 async function openOrder(id) {
   try {
     const r = await call('GET', '/api/studio/orders/' + id);
-    current = r; renderDrawer();
+    current = r; renderDrawer(); setTab('chat');
     $('#drawer').hidden = $('#scrim').hidden = false;
-    history.replaceState(null, '', '#order=' + id);
-    $('#dThread').lastElementChild?.scrollIntoView({ block: 'nearest' });
+    document.body.classList.add('locked');
+    // A history entry lets the phone's back gesture close the order.
+    if (!history.state?.order) { history.pushState({ order: id }, '', '#order=' + id); pushed = true; }
+    toBottom();
     const o = orders.find(x => x.id === id); if (o && o.unread) { o.unread = 0; renderBoard(); }
   } catch (e) { toast(e.message); }
 }
-function closeDrawer() { $('#drawer').hidden = $('#scrim').hidden = true; current = null; history.replaceState(null, '', location.pathname); clearPending(); }
+let pushed = false;
+function closeDrawer() {
+  if (!current) return;
+  $('#drawer').hidden = $('#scrim').hidden = true; current = null; clearPending();
+  document.body.classList.remove('locked');
+  if (pushed) { pushed = false; history.back(); } else history.replaceState(null, '', location.pathname);
+}
+window.addEventListener('popstate', () => { if (current) { pushed = false; closeDrawer(); } });
 $('#dClose').onclick = $('#scrim').onclick = closeDrawer;
+const toBottom = () => { const p = $('#pChat'); p.scrollTop = p.scrollHeight; };
+function setTab(t) {
+  const chat = t === 'chat';
+  $('#tChat').setAttribute('aria-selected', chat); $('#tInfo').setAttribute('aria-selected', !chat);
+  $('#pChat').hidden = $('#dForm').hidden = !chat; $('#pInfo').hidden = chat;
+  if (chat) toBottom();
+}
+$('#tChat').onclick = () => setTab('chat');
+$('#tInfo').onclick = () => setTab('info');
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('#newDlg').open) closeDrawer(); });
 
 function contactLink(c) {
@@ -299,7 +351,7 @@ $('#copyLink').onclick = async () => {
   try { await navigator.clipboard.writeText(text); toast('Link copied. Paste it into your DM.'); } catch { prompt('Copy this message:', text); }
 };
 
-function clearPending() { pendingImage = null; $('#dThumb').innerHTML = ''; $('#mockWrap').hidden = true; $('#dMock').checked = false; }
+function clearPending() { pendingImage = null; $('#dThumb').innerHTML = ''; $('#pending').hidden = true; $('#dMock').checked = false; }
 $('#dFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -307,7 +359,7 @@ $('#dFile').onchange = async e => {
     pendingImage = await resizeImage(f);
     $('#dThumb').innerHTML = `<span class="thumb"><img src="${pendingImage}" alt="Picture to send"><button type="button" aria-label="Remove picture">×</button></span>`;
     $('#dThumb button').onclick = clearPending;
-    $('#mockWrap').hidden = false;
+    $('#pending').hidden = false;
     $('#dMock').checked = ['new', 'mockup'].includes(current.order.stage);
   } catch (err) { $('#dErr').textContent = err.message; }
 };
@@ -319,14 +371,16 @@ $('#dForm').onsubmit = async e => {
   try {
     const mock = pendingImage && $('#dMock').checked;
     current = await call('POST', `/api/studio/orders/${current.order.id}/messages`, { body: text, image: pendingImage, mockup: mock });
-    $('#dText').value = ''; clearPending(); renderDrawer();
-    $('#dThread').lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('#dText').value = ''; grow(); clearPending(); renderDrawer(); toBottom();
     if (mock) { toast('Mock-up sent for approval'); active = 'approval'; }
     refresh();
   } catch (err) { $('#dErr').textContent = err.message; }
   $('#dSend').disabled = false;
 };
 $('#dText').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#dForm').requestSubmit(); };
+// The message box grows with the text, up to a few lines.
+const grow = () => { const t = $('#dText'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 140) + 'px'; };
+$('#dText').addEventListener('input', grow);
 
 $('#eForm').onsubmit = async e => {
   e.preventDefault();
@@ -356,14 +410,30 @@ $('#newForm').onsubmit = async e => {
   } catch (err) { toast(err.message); }
 };
 
-// Check for new messages every 30 seconds while the page is open.
-setInterval(async () => {
+// Check for new messages every 30 seconds while the app is open, and right away when it comes back to the screen.
+async function tick() {
   if (!token || document.hidden) return;
   await refresh();
   if (current && !$('#dText').value && !pendingImage) {
-    try { const r = await call('GET', '/api/studio/orders/' + current.order.id); if (r.messages.length !== current.messages.length || r.order.stage !== current.order.stage) { current = r; renderDrawer(false); } } catch {}
+    try { const r = await call('GET', '/api/studio/orders/' + current.order.id); if (r.messages.length !== current.messages.length || r.order.stage !== current.order.stage) { const p = $('#pChat'), atEnd = p.scrollHeight - p.scrollTop - p.clientHeight < 80; current = r; renderDrawer(false); if (atEnd) toBottom(); } } catch {}
   }
-}, 30000);
+}
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', tick);
+
+// ----- install as an app -----
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvent = null;
+function showInstall(text, button) {
+  if (standalone || localStorage.getItem('sadieInstallTip') === 'hidden') return;
+  $('#installText').textContent = text; $('#installBtn').hidden = !button; $('#installTip').hidden = false;
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; showInstall('Add the studio to your home screen to open it like an app.', true); });
+$('#installBtn').onclick = async () => { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice; installEvent = null; $('#installTip').hidden = true; };
+$('#installClose').onclick = () => { $('#installTip').hidden = true; localStorage.setItem('sadieInstallTip', 'hidden'); };
+if (isIOS) showInstall('Use the studio like an app: tap the Share button, then "Add to Home Screen".', false);
 
 if (token) start(); else $('#loginView').hidden = false;
 </script>
