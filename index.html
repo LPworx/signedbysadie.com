@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Signed by Sadie</title>
+<meta name="claude:search" content="A website for Signed by Sadie, a maker of custom hand-painted banners. Visitors try their own words on a paper banner, browse past work and write an order request. Kraft paper, pink scallops and script lettering.">
+<style>
+@font-face{font-family:Script;src:url(fonts/dancing-script-700.woff2)}
+@font-face{font-family:Display;src:url(fonts/bodoni-moda-500.woff2)}
+@font-face{font-family:Body;src:url(fonts/figtree-400.woff2);font-weight:400}
+@font-face{font-family:Body;src:url(fonts/figtree-600.woff2);font-weight:600}
+:root{--wall:#eef1ee;--kraft:#a9794f;--ink:#3f2d26;--rose:#9d4a55;--pink:#eda1b4;--paint:#fffaf3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.6 Body,sans-serif;text-align:center}
+main,header,footer{max-width:1040px;margin:auto;padding:0 20px}
+h1,h2{font-family:Display,serif;font-weight:500;line-height:1.15;margin:0 0 16px}
+h1{font-size:clamp(34px,6vw,60px)}h2{font-size:clamp(28px,4vw,40px)}
+p{max-width:58ch;margin:0 auto 16px}
+section{padding:56px 0 8px}
+a{color:var(--rose)}
+.btn{display:inline-block;background:var(--rose);color:var(--paint);border:0;border-radius:40px;padding:13px 28px;font:600 17px Body,sans-serif;text-decoration:none;cursor:pointer;margin:6px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.logo{width:150px;height:150px;border-radius:50%;overflow:hidden;margin:22px auto 16px}
+.logo img{width:100%;transform:scale(1.11)}
+.paper{position:relative;background:var(--kraft);margin:26px auto 14px;padding:30px 16px;min-height:270px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(63,45,38,.22)}
+.paper::before,.paper::after{content:"";position:absolute;left:10px;right:10px;height:16px;background:radial-gradient(circle at 50% 100%,transparent 9px,var(--pink) 10px 15px,transparent 16px) 0 0/28px 16px repeat-x}
+.paper::before{top:12px}.paper::after{bottom:12px;transform:scaleY(-1)}
+.tape{position:absolute;width:74px;height:24px;background:rgba(226,205,160,.88);z-index:1}
+.t1{top:-8px;left:-22px;transform:rotate(-38deg)}.t2{top:-8px;right:-22px;transform:rotate(38deg)}
+#painted{font:700 clamp(40px,9vw,100px)/1.15 Script,cursive;color:var(--paint);overflow-wrap:anywhere;min-width:0}
+.try input{font:inherit;text-align:center;width:min(360px,100%);padding:11px;border:2px solid var(--kraft);border-radius:8px;background:#fff}
+.try label{display:block;margin-bottom:6px}
+</style>
+<header>
+  <div class="logo"><img src="img/logo.jpg" alt="Signed by Sadie, hand painted banners"></div>
+  <h1>Your words, painted by hand</h1>
+  <p>Custom banners for any occasion, made in Cedar City, Utah. Local pickup, and shipping is available.</p>
+  <div class="paper"><span class="tape t1"></span><span class="tape t2"></span><div id="painted" aria-live="polite">Happy Birthday!</div></div>
+  <div class="try"><label for="words">Try your words on the banner</label><input id="words" maxlength="40" placeholder="Happy Birthday!"></div>
+  <p style="margin-top:14px"><a class="btn" href="#order">Order this banner</a></p>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 22px;margin-top:28px;align-items:start}
+figure{margin:0}
+figure img{display:block;width:100%;aspect-ratio:10/9;object-fit:cover;border:8px solid #fff;box-shadow:0 6px 18px rgba(63,45,38,.18)}
+figcaption{margin-top:8px}
+</style>
+<main>
+<section id="work">
+  <h2>Recent work</h2>
+  <div class="grid">
+    <figure><img src="img/sweet16.jpg" alt="Sweet sixteen banner with pink bows and cakes"><figcaption>Sweet sixteen</figcaption></figure>
+    <figure><img src="img/homecoming.jpg" alt="Homecoming banner with flowers and pink scallops"><figcaption>Homecoming</figcaption></figure>
+    <figure><img src="img/halloween.jpg" alt="Halloween banner with bats, books and a crystal ball"><figcaption>Halloween</figcaption></figure>
+    <figure><img src="img/mahjong.jpg" alt="Sadie painting a mahjong welcome banner"><figcaption>Mahjong night</figcaption></figure>
+    <figure><img src="img/phoenix.jpg" alt="Sidewalk sign with a painted phoenix"><figcaption>Business signs</figcaption></figure>
+    <figure><img src="img/kat.jpg" alt="Sadie lettering a name inside a pink ribbon border"><figcaption>Names and ribbons</figcaption></figure>
+  </div>
+</section>
+
+<style>
+form{max-width:520px;margin:24px auto 0;background:#fff;padding:24px;border-radius:14px;text-align:left;display:grid;gap:14px}
+form label{display:grid;gap:4px;font-weight:600}
+form input,form select,form textarea{font:16px Body,sans-serif;padding:10px;border:1px solid #b9a79c;border-radius:8px;width:100%;background:#fff;color:var(--ink)}
+#result{display:none;max-width:520px;margin:18px auto}
+#result textarea{width:100%;height:170px;font:16px Body,sans-serif;padding:10px}
+</style>
+<section id="order">
+  <h2>Order a banner</h2>
+  <p>Fill this in, copy your request, then send it to Sadie in an Instagram message.</p>
+  <form id="f">
+    <label>Your name<input name="Name" required></label>
+    <label>Occasion<input name="Occasion" placeholder="Birthday, homecoming, grand opening" required></label>
+    <label>Words on the banner<input name="Words" id="fwords" required></label>
+    <label>Size<select name="Size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
+    <label>Date needed<input type="date" name="Date needed" required></label>
+    <label>Delivery<select name="Delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
+    <label>Colors and ideas<textarea name="Ideas" rows="3"></textarea></label>
+    <button class="btn" type="submit">Copy my request</button>
+  </form>
+  <div id="result">
+    <p id="status" role="status"></p>
+    <textarea id="msg" readonly aria-label="Your order request"></textarea>
+    <a class="btn" href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener">Open Instagram</a>
+  </div>
+</section>
+</main>
+
+<footer style="padding:48px 20px 36px">
+  <p><a href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.tiktok.com/@signedbysadie" target="_blank" rel="noopener">TikTok</a>: @signedbysadie</p>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+$('words').oninput=e=>{const v=e.target.value;$('painted').textContent=v||'Happy Birthday!';$('fwords').value=v};
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const text="Hi Sadie! I'd like to order a banner.\n"+[...new FormData(e.target)].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join('\n');
+  $('msg').value=text;$('result').style.display='block';
+  try{await navigator.clipboard.writeText(text);$('status').textContent='Copied. Paste it into a message to @signedbysadie.'}
+  catch{$('msg').select();$('status').textContent='Copy the text below, then paste it into a message to @signedbysadie.'}
+  $('result').scrollIntoView({block:'nearest'});
+};
+</script>
+</body>
+</html>
