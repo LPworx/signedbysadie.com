@@ -4,101 +4,224 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Signed by Sadie</title>
-<meta name="claude:search" content="A website for Signed by Sadie, a maker of custom hand-painted banners. Visitors try their own words on a paper banner, browse past work and write an order request. Kraft paper, pink scallops and script lettering.">
+<title>Signed by Sadie | Custom hand-painted banners</title>
+<meta name="description" content="Custom hand-painted banners for birthdays, homecoming, holidays and businesses. Made in Cedar City, Utah, with local pickup or shipping.">
+<meta property="og:title" content="Signed by Sadie">
+<meta property="og:description" content="Custom hand-painted banners for any occasion. Cedar City, Utah.">
+<meta property="og:image" content="https://signedbysadie.com/img/logo.jpg">
+<link rel="icon" href="img/logo.jpg">
 <style>
-@font-face{font-family:Script;src:url(fonts/dancing-script-700.woff2)}
-@font-face{font-family:Display;src:url(fonts/bodoni-moda-500.woff2)}
-@font-face{font-family:Body;src:url(fonts/figtree-400.woff2);font-weight:400}
-@font-face{font-family:Body;src:url(fonts/figtree-600.woff2);font-weight:600}
-:root{--wall:#eef1ee;--kraft:#a9794f;--ink:#3f2d26;--rose:#9d4a55;--pink:#eda1b4;--paint:#fffaf3}
+@font-face{font-family:Script;src:url(fonts/dancing-script-700.woff2);font-display:swap}
+@font-face{font-family:Display;src:url(fonts/bodoni-moda-500.woff2);font-display:swap}
+@font-face{font-family:Body;src:url(fonts/figtree-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Body;src:url(fonts/figtree-600.woff2);font-weight:600;font-display:swap}
+:root{--wall:#f1f3f0;--white:#fff;--kraft:#a9794f;--ink:#3f2d26;--soft:#6e5a50;--rose:#9d4a55;--pink:#eda1b4;--line:#ddd6cf;--paint:#fffaf3}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.6 Body,sans-serif;text-align:center}
-main,header,footer{max-width:1040px;margin:auto;padding:0 20px}
-h1,h2{font-family:Display,serif;font-weight:500;line-height:1.15;margin:0 0 16px}
-h1{font-size:clamp(34px,6vw,60px)}h2{font-size:clamp(28px,4vw,40px)}
-p{max-width:58ch;margin:0 auto 16px}
-section{padding:56px 0 8px}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.65 Body,sans-serif;overflow-x:hidden}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+h1,h2,h3{font-family:Display,serif;font-weight:500;line-height:1.12;margin:0 0 16px}
+h1{font-size:clamp(38px,5.4vw,64px)}h2{font-size:clamp(30px,3.8vw,44px)}h3{font-size:24px}
+p{margin:0 0 16px;max-width:60ch}
 a{color:var(--rose)}
-.btn{display:inline-block;background:var(--rose);color:var(--paint);border:0;border-radius:40px;padding:13px 28px;font:600 17px Body,sans-serif;text-decoration:none;cursor:pointer;margin:6px}
-.ico{width:20px;height:20px;vertical-align:-4px;margin-right:9px}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--rose);color:var(--paint);border:2px solid var(--rose);border-radius:40px;padding:12px 26px;font:600 16px Body,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#863d48;border-color:#863d48}
+.btn.ghost{background:transparent;color:var(--rose)}
+.btn.ghost:hover{background:var(--rose);color:var(--paint)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section{padding:96px 0}
+@media (max-width:700px){section{padding:64px 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.logo{width:150px;height:150px;border-radius:50%;overflow:hidden;margin:22px auto 16px}
-.logo img{width:100%;transform:scale(1.11)}
-.paper{position:relative;background:var(--kraft);margin:26px auto 14px;padding:30px 16px;min-height:270px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(63,45,38,.22)}
-.paper::before,.paper::after{content:"";position:absolute;left:10px;right:10px;height:16px;background:radial-gradient(circle at 50% 100%,transparent 9px,var(--pink) 10px 15px,transparent 16px) 0 0/28px 16px repeat-x}
-.paper::before{top:12px}.paper::after{bottom:12px;transform:scaleY(-1)}
-.tape{position:absolute;width:74px;height:24px;background:rgba(226,205,160,.88);z-index:1}
-.t1{top:-8px;left:-22px;transform:rotate(-38deg)}.t2{top:-8px;right:-22px;transform:rotate(38deg)}
-#painted{font:700 clamp(40px,9vw,100px)/1.15 Script,cursive;color:var(--paint);overflow-wrap:anywhere;min-width:0}
-.try input{font:inherit;text-align:center;width:min(360px,100%);padding:11px;border:2px solid var(--kraft);border-radius:8px;background:#fff}
-.try label{display:block;margin-bottom:6px}
+nav{position:sticky;top:0;z-index:10;background:rgba(241,243,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:72px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font:500 22px Display,serif;margin-right:auto}
+.brand span.mark{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none}
+.brand img{transform:scale(1.12)}
+nav .links a{color:var(--ink);text-decoration:none;margin-left:26px;font-weight:600;font-size:15px}
+nav .links a:hover{color:var(--rose)}
+.social{display:flex;gap:6px}
+.social a{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.social a:hover{background:#e3e6e1}
+.social img{width:20px;height:20px}
+nav .btn{padding:9px 20px}
+@media (max-width:860px){nav .links{display:none}.brand b{display:none}}
 </style>
-<header>
-  <div class="logo"><img src="img/logo.jpg" alt="Signed by Sadie, hand painted banners"></div>
-  <h1>Your words, painted by hand</h1>
-  <p>Custom banners for any occasion, made in Cedar City, Utah. Local pickup, and shipping is available.</p>
-  <div class="paper"><span class="tape t1"></span><span class="tape t2"></span><div id="painted" aria-live="polite">Happy Birthday!</div></div>
-  <div class="try"><label for="words">Try your words on the banner</label><input id="words" maxlength="40" placeholder="Happy Birthday!"></div>
-  <p style="margin-top:14px"><a class="btn" href="#order">Order this banner</a> <a class="btn" href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener"><img class="ico" src="img/instagram.svg" alt="">See more on Instagram</a> <a class="btn" href="https://www.tiktok.com/@signedbysadie" target="_blank" rel="noopener"><img class="ico" src="img/tiktok.svg" alt="">Watch on TikTok</a></p>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"><img src="img/logo.jpg" alt=""></span><b style="font-weight:500">Signed by Sadie</b></a>
+    <div class="links"><a href="#work">Recent work</a><a href="#how">How it works</a><a href="#sizes">Sizes</a></div>
+    <div class="social">
+      <a href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener" aria-label="Instagram"><img src="img/instagram-dark.svg" alt=""></a>
+      <a href="https://www.tiktok.com/@signedbysadie" target="_blank" rel="noopener" aria-label="TikTok"><img src="img/tiktok-dark.svg" alt=""></a>
+    </div>
+    <a class="btn" href="#order">Order</a>
+  </div>
+</nav>
+
+<style>
+.hero{padding:72px 0 88px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.hero .lead{font-size:19px;color:var(--soft)}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.where{margin-top:26px;font-size:15px;color:var(--soft)}
+.preview{min-width:0}
+.paper{position:relative;background:var(--kraft);padding:44px 24px;min-height:300px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 18px 40px rgba(63,45,38,.22),inset 0 0 60px rgba(63,45,38,.18)}
+.paper::before,.paper::after{content:"";position:absolute;left:14px;right:14px;height:16px;background:radial-gradient(circle at 50% 100%,transparent 9px,var(--pink) 10px 15px,transparent 16px) 0 0/28px 16px repeat-x}
+.paper::before{top:16px}.paper::after{bottom:16px;transform:scaleY(-1)}
+.tape{position:absolute;top:-10px;width:86px;height:26px;background:rgba(226,205,160,.85)}
+.t1{left:-14px;transform:rotate(-32deg)}.t2{right:-14px;transform:rotate(32deg)}
+#painted{font:700 clamp(40px,6.4vw,84px)/1.15 Script,cursive;color:var(--paint);overflow-wrap:anywhere;min-width:0;text-shadow:0 1px 0 rgba(63,45,38,.15)}
+.try{margin-top:22px;display:flex;gap:12px;align-items:center}
+.try label{font-weight:600;font-size:15px;white-space:nowrap}
+.try input{flex:1;min-width:0;font:16px Body,sans-serif;padding:12px 16px;border:1px solid var(--line);border-radius:40px;background:var(--white);color:var(--ink)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding:44px 0 64px}.try{flex-direction:column;align-items:stretch}}
+</style>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Hand-painted banners for every celebration</h1>
+      <p class="lead">Birthdays, homecoming, holidays, game nights and grand openings. Each banner is designed for you and painted by hand on brown kraft paper.</p>
+      <div class="ctas">
+        <a class="btn" href="#order">Start an order</a>
+        <a class="btn ghost" href="#work">See recent work</a>
+      </div>
+      <p class="where">Made in Cedar City, Utah. Local pickup or shipping.</p>
+    </div>
+    <div class="preview">
+      <div class="paper"><span class="tape t1"></span><span class="tape t2"></span><div id="painted" aria-live="polite">Happy Birthday!</div></div>
+      <div class="try"><label for="words">Preview your words</label><input id="words" maxlength="40" placeholder="Type a name or message"></div>
+    </div>
+  </div>
 </header>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 22px;margin-top:28px;align-items:start}
-figure{margin:0}
-figure img{display:block;width:100%;aspect-ratio:10/9;object-fit:cover;border:8px solid #fff;box-shadow:0 6px 18px rgba(63,45,38,.18)}
-figcaption{margin-top:8px}
+#work{background:var(--white)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.head p{color:var(--soft);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.grid figure{margin:0}
+.grid img{width:100%;aspect-ratio:4/3.4;object-fit:cover;border-radius:4px}
+.grid figcaption{margin-top:12px;font-weight:600}
+.grid figcaption span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+@media (max-width:860px){.grid{grid-template-columns:1fr 1fr;gap:20px}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
-<main>
 <section id="work">
-  <h2>Recent work</h2>
-  <div class="grid">
-    <figure><img src="img/sweet16.jpg" alt="Sweet sixteen banner with pink bows and cakes"><figcaption>Sweet sixteen</figcaption></figure>
-    <figure><img src="img/homecoming.jpg" alt="Homecoming banner with flowers and pink scallops"><figcaption>Homecoming</figcaption></figure>
-    <figure><img src="img/halloween.jpg" alt="Halloween banner with bats, books and a crystal ball"><figcaption>Halloween</figcaption></figure>
-    <figure><img src="img/mahjong.jpg" alt="Sadie painting a mahjong welcome banner"><figcaption>Mahjong night</figcaption></figure>
-    <figure><img src="img/phoenix.jpg" alt="Sidewalk sign with a painted phoenix"><figcaption>Business signs</figcaption></figure>
-    <figure><img src="img/kat.jpg" alt="Sadie lettering a name inside a pink ribbon border"><figcaption>Names and ribbons</figcaption></figure>
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Recent work</h2><p>A few banners from the last few months.</p></div>
+      <a class="btn ghost" href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener">More on Instagram</a>
+    </div>
+    <div class="grid">
+      <figure><img src="img/sweet16.jpg" alt="Sweet sixteen banner with pink bows and smiling cakes" loading="lazy"><figcaption>Sweet sixteen<span>Birthday</span></figcaption></figure>
+      <figure><img src="img/homecoming.jpg" alt="Homecoming 2026 banner with flower bouquets and pink scallops" loading="lazy"><figcaption>Happy homecoming<span>School dance</span></figcaption></figure>
+      <figure><img src="img/halloween.jpg" alt="Halloween banner with bats, spell books and a crystal ball" loading="lazy"><figcaption>Happy Halloween<span>Holiday</span></figcaption></figure>
+      <figure><img src="img/mahjong.jpg" alt="Sadie painting a mahjong welcome banner with a lotus and tiles" loading="lazy"><figcaption>Mahjong night<span>Game night</span></figcaption></figure>
+      <figure><img src="img/phoenix.jpg" alt="Sidewalk sign with a painted phoenix reading We're Open" loading="lazy"><figcaption>Phoenix &amp; Flower<span>Business sign</span></figcaption></figure>
+      <figure><img src="img/kat.jpg" alt="Sadie lettering a name inside a pink ribbon border" loading="lazy"><figcaption>Names and ribbons<span>Custom lettering</span></figcaption></figure>
+    </div>
   </div>
 </section>
 
 <style>
-form{max-width:520px;margin:24px auto 0;background:#fff;padding:24px;border-radius:14px;text-align:left;display:grid;gap:14px}
-form label{display:grid;gap:4px;font-weight:600}
-form input,form select,form textarea{font:16px Body,sans-serif;padding:10px;border:1px solid #b9a79c;border-radius:8px;width:100%;background:#fff;color:var(--ink)}
-#result{display:none;max-width:520px;margin:18px auto}
-#result textarea{width:100%;height:170px;font:16px Body,sans-serif;padding:10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:8px}
+.steps div{border-top:2px solid var(--kraft);padding-top:22px}
+.steps b{display:block;font:500 40px/1 Display,serif;color:var(--kraft);margin-bottom:14px}
+.steps p{color:var(--soft)}
+@media (max-width:760px){.steps{grid-template-columns:1fr;gap:28px}}
 </style>
-<section id="order">
-  <h2>Order a banner</h2>
-  <p>Fill this in, copy your request, then send it to Sadie in an Instagram message.</p>
-  <form id="f">
-    <label>Your name<input name="Name" required></label>
-    <label>Occasion<input name="Occasion" placeholder="Birthday, homecoming, grand opening" required></label>
-    <label>Words on the banner<input name="Words" id="fwords" required></label>
-    <label>Size<select name="Size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
-    <label>Date needed<input type="date" name="Date needed" required></label>
-    <label>Delivery<select name="Delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
-    <label>Colors and ideas<textarea name="Ideas" rows="3"></textarea></label>
-    <button class="btn" type="submit">Copy my request</button>
-  </form>
-  <div id="result">
-    <p id="status" role="status"></p>
-    <textarea id="msg" readonly aria-label="Your order request"></textarea>
-    <a class="btn" href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener">Open Instagram</a>
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div><b>1</b><h3>Share your idea</h3><p>Tell Sadie the occasion, the words, your colors and the date you need it.</p></div>
+      <div><b>2</b><h3>Sadie paints it</h3><p>Your banner is designed for your event and painted by hand, one at a time.</p></div>
+      <div><b>3</b><h3>Pick up or ship</h3><p>Pick it up in Cedar City, or have it shipped to you.</p></div>
+    </div>
   </div>
 </section>
-</main>
 
-<footer style="padding:48px 20px 36px">
-  <p><a href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.tiktok.com/@signedbysadie" target="_blank" rel="noopener">TikTok</a>: @signedbysadie</p>
+<style>
+#sizes{background:var(--white)}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end;margin-top:8px}
+.size{text-align:center}
+.size i{display:block;margin:0 auto 18px;background:var(--kraft);box-shadow:inset 0 0 30px rgba(63,45,38,.18)}
+.s1 i{width:min(100%,220px);aspect-ratio:4/3}
+.s2 i{width:min(100%,330px);aspect-ratio:6/3}
+.size h3{margin-bottom:4px}
+.size p{margin:0 auto;color:var(--soft)}
+@media (max-width:600px){.sizes{grid-template-columns:1fr}}
+</style>
+<section id="sizes">
+  <div class="wrap">
+    <div class="head"><div><h2>Sizes</h2><p>Both sizes are painted on brown kraft paper.</p></div></div>
+    <div class="sizes">
+      <div class="size s1"><i></i><h3>3 x 4 ft</h3><p>Great for a party wall or a door.</p></div>
+      <div class="size s2"><i></i><h3>3 x 6 ft</h3><p>Room for longer messages and bigger artwork.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#order .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:56px;align-items:start}
+#order .note{color:var(--soft)}
+form{background:var(--white);padding:32px;border-radius:12px;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:18px}
+form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+form .full{grid-column:1/-1}
+form input,form select,form textarea{font:16px Body,sans-serif;padding:11px 13px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--wall);color:var(--ink)}
+form button{justify-self:start}
+#result{display:none;grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
+#result textarea{height:160px;margin-bottom:14px}
+@media (max-width:860px){#order .wrap{grid-template-columns:1fr;gap:28px}form{grid-template-columns:1fr;padding:22px}}
+</style>
+<section id="order">
+  <div class="wrap">
+    <div>
+      <h2>Start an order</h2>
+      <p class="note">Fill in the details, then copy your request and send it to Sadie in an Instagram message. She will reply there to plan your banner.</p>
+      <p class="note">Custom banners for any occasion.</p>
+    </div>
+    <form id="f">
+      <label>Your name<input name="Name" autocomplete="name" required></label>
+      <label>Occasion<input name="Occasion" placeholder="Birthday, homecoming" required></label>
+      <label class="full">Words on the banner<input name="Words" id="fwords" required></label>
+      <label>Size<select name="Size"><option>3 x 4 ft</option><option>3 x 6 ft</option><option>Not sure yet</option></select></label>
+      <label>Date needed<input type="date" name="Date needed" required></label>
+      <label class="full">Delivery<select name="Delivery"><option>Pickup in Cedar City</option><option>Shipping</option></select></label>
+      <label class="full">Colors and ideas<textarea name="Ideas" rows="3" placeholder="Theme, colors, pictures you love"></textarea></label>
+      <button class="btn" type="submit">Copy my request</button>
+      <div id="result">
+        <p id="status" role="status" style="font-weight:600"></p>
+        <textarea id="msg" readonly aria-label="Your order request"></textarea>
+        <a class="btn" href="https://ig.me/m/signedbysadie" target="_blank" rel="noopener"><img src="img/instagram.svg" alt="" width="18" height="18">Message Sadie on Instagram</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{background:var(--ink);color:#e9e0d8;padding:56px 0 40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+footer .brand{color:var(--paint);margin:0}
+footer .social a:hover{background:rgba(255,255,255,.1)}
+footer small{display:block;width:100%;margin-top:18px;color:#bfb2a8}
+</style>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"><img src="img/logo.jpg" alt=""></span>Signed by Sadie</a>
+    <p style="margin:0">Custom hand-painted banners. Cedar City, Utah.</p>
+    <div class="social">
+      <a href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener" aria-label="Instagram"><img src="img/instagram.svg" alt=""></a>
+      <a href="https://www.tiktok.com/@signedbysadie" target="_blank" rel="noopener" aria-label="TikTok"><img src="img/tiktok.svg" alt=""></a>
+    </div>
+    <small>&copy; 2026 Signed by Sadie</small>
+  </div>
 </footer>
 
 <script>
