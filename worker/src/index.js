@@ -1,7 +1,8 @@
 // Signed by Sadie order API: a Cloudflare Worker backed by a D1 database.
 //
 // Public routes (customers):
-//   POST /api/orders                       create an order from the website form
+//   POST /api/orders                       create an order from the website form (with reference photos)
+//                                          and email the customer their order page link
 //   GET  /api/track/:code                  order status and messages
 //   POST /api/track/:code/messages         customer sends a message
 //   POST /api/track/:code/approve          customer approves the latest mock-up
@@ -203,13 +204,83 @@ async function saveImage(env, orderId, dataUrl) {
 
 // ---------- public ----------
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_REFERENCE_PHOTOS = 3;
+
 async function createPublicOrder(req, env) {
   const data = await body(req);
   if (data.website) return json({ code: randomId(16) }, 201); // honeypot: bots fill hidden fields
   const o = orderInput(data);
-  if (!o.contact) throw new HttpError(400, 'Please add how Sadie can reach you.');
-  const { code } = await insertOrder(env, o, 'Order request received.');
-  return json({ code }, 201);
+  if (!EMAIL_RE.test(o.contact)) throw new HttpError(400, 'Please add your email address so Sadie can reach you.');
+  const photos = Array.isArray(data.photos) ? data.photos : [];
+  if (photos.length > MAX_REFERENCE_PHOTOS) throw new HttpError(400, `Please attach up to ${MAX_REFERENCE_PHOTOS} photos.`);
+  const decoded = photos.map(decodeImage); // check every photo before saving anything
+  const { id, code } = await insertOrder(env, o, 'Order request received.');
+  for (let i = 0; i < decoded.length; i++) {
+    const imageId = await saveImage(env, id, photos[i]);
+    await addMessage(env, id, 'customer', i === 0 ? 'Reference photos' : '', imageId);
+  }
+  const emailed = await sendOrderReceived(env, o, code);
+  return json({ code, emailed }, 201);
+}
+
+// ---------- email ----------
+
+function trackLink(env, code) {
+  return `${(env.SITE_URL || 'https://signedbysadie.com').replace(/\/$/, '')}/track/?c=${code}`;
+}
+
+// Sends through Cloudflare's EMAIL binding when it is set up, otherwise through Resend.
+// Without either, it does nothing, so orders still work before email is configured.
+export async function sendEmail(env, msg) {
+  const from = env.EMAIL_FROM || 'Signed by Sadie <orders@signedbysadie.com>';
+  const replyTo = env.EMAIL_REPLY_TO || undefined;
+  try {
+    if (env.EMAIL && typeof env.EMAIL.send === 'function') {
+      await env.EMAIL.send({ from, to: msg.to, subject: msg.subject, html: msg.html, text: msg.text, ...(replyTo ? { replyTo } : {}) });
+      return true;
+    }
+    if (env.RESEND_API_KEY) {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      });
+      if (!r.ok) console.error('Resend error', r.status, await r.text());
+      return r.ok;
+    }
+  } catch (e) {
+    console.error('Email failed', e);
+  }
+  return false;
+}
+
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function orderReceivedEmail(env, o, code) {
+  const link = trackLink(env, code);
+  const first = o.name.split(' ')[0];
+  const rows = [['Occasion', o.occasion], ['Words', o.words], ['Size', o.size], ['Date needed', o.date_needed ? new Date(o.date_needed + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : ''], ['Delivery', o.delivery]].filter(r => r[1]);
+  const text = `Hi ${first},\n\nThank you for your banner request! Sadie has it and will message you on your order page to plan your mock-up.\n\nYour order page: ${link}\n\nKeep this link. It shows your banner's progress, your mock-up and your messages with Sadie.\n\n${rows.map(r => r[0] + ': ' + r[1]).join('\n')}\n\nSigned by Sadie\nHand-painted banners, Cedar City, Utah`;
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:#f1f3f0;font-family:Helvetica,Arial,sans-serif;color:#3f2d26">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:16px;overflow:hidden">
+<tr><td style="background:#a9794f;padding:30px 26px;text-align:center;color:#fffaf3;font-family:'Brush Script MT',cursive;font-size:34px">Signed by Sadie</td></tr>
+<tr><td style="padding:28px 26px 8px;font-size:16px;line-height:1.55">
+<p style="margin:0 0 14px">Hi ${h(first)},</p>
+<p style="margin:0 0 14px">Thank you for your banner request! Sadie has it and will message you on your order page to plan your mock-up.</p>
+<p style="margin:22px 0;text-align:center"><a href="${h(link)}" style="background:#9d4a55;color:#fffaf3;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:40px;display:inline-block">See your order</a></p>
+<p style="margin:0 0 18px;color:#6e5a50;font-size:14px">Keep this email. Your order page shows your banner's progress, your mock-up and your messages with Sadie.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 20px">${rows.map(r => `<tr><td style="color:#6e5a50;padding:3px 16px 3px 0">${h(r[0])}</td><td style="font-weight:bold">${h(r[1])}</td></tr>`).join('')}</table>
+</td></tr>
+<tr><td style="padding:16px 26px 24px;color:#6e5a50;font-size:13px;border-top:1px solid #ddd6cf">Hand-painted banners, Cedar City, Utah</td></tr>
+</table></td></tr></table></body></html>`;
+  return { to: o.contact, subject: 'We got your banner request!', html, text };
+}
+
+async function sendOrderReceived(env, o, code) {
+  if (!EMAIL_RE.test(o.contact)) return false;
+  return sendEmail(env, orderReceivedEmail(env, o, code));
 }
 
 async function publicView(env, o, markSeen = true) {
@@ -317,9 +388,11 @@ async function listOrders(env, url) {
 }
 
 async function createStudioOrder(req, env) {
-  const o = orderInput(await body(req));
+  const d = await body(req);
+  const o = orderInput(d);
   const { id, code } = await insertOrder(env, o, 'Order added by Sadie.');
-  return json({ id, code }, 201);
+  const emailed = d.send_email ? await sendOrderReceived(env, o, code) : false;
+  return json({ id, code, emailed }, 201);
 }
 
 async function studioOrder(env, id) {
