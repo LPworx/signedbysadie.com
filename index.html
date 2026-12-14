@@ -225,6 +225,15 @@ nav .btn{padding:9px 20px}
 .grid figure{margin:0}
 .grid img{width:100%;height:auto;aspect-ratio:4/3.4;object-fit:cover;border-radius:4px}
 .grid figcaption{margin-top:12px;font-weight:600}
+.clips-head{margin:56px 0 18px}
+.clips-head h3{font:500 28px/1.2 Display,serif;margin:0 0 4px}
+.clips-head p{margin:0;color:var(--soft)}
+.clips{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.clips figure{margin:0}
+.clips video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px;background:var(--kraft)}
+.clips figcaption{margin-top:10px;font-weight:600;font-size:15px}
+@media (max-width:860px){.clips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -24px;padding:0 24px 8px;scrollbar-width:none}.clips::-webkit-scrollbar{display:none}.clips figure{flex:0 0 44%;scroll-snap-align:start}}
+@media (max-width:520px){.clips figure{flex:0 0 62%}}
 .grid a{display:block;cursor:zoom-in;border-radius:4px}
 .grid a img{transition:transform .35s ease,box-shadow .35s ease}
 .grid a:hover img{transform:translateY(-3px);box-shadow:0 14px 30px rgba(63,45,38,.18)}
@@ -259,6 +268,14 @@ nav .btn{padding:9px 20px}
       <figure><a href="img/work/terres-bookshelf-full.jpg"><img src="img/work/terres-bookshelf.jpg" width="800" height="680" alt="Terre's Bookshelf banner with navy florals hanging under a market tent" loading="lazy" decoding="async"></a><figcaption>Terre&#39;s Bookshelf<span>Business sign</span></figcaption></figure>
       <figure><a href="img/mahjong.jpg"><img src="img/mahjong.jpg" alt="Sadie painting a mahjong welcome banner with a lotus and tiles" loading="lazy"></a><figcaption>Mahjong night<span>Game night</span></figcaption></figure>
       <figure><a href="img/kat.jpg"><img src="img/kat.jpg" alt="Sadie lettering a name inside a pink ribbon border" loading="lazy"></a><figcaption>Names and ribbons<span>Custom lettering</span></figcaption></figure>
+    </div>
+    <div class="clips-head"><h3>Watch Sadie paint</h3><p>Short clips from the studio. Tap to play.</p></div>
+    <div class="clips">
+      <figure><video src="video/painting-homecoming.mp4" poster="video/painting-homecoming.jpg" preload="none" controls muted loop playsinline aria-label="Painting a scalloped border for a homecoming banner"></video><figcaption>Scalloped border</figcaption></figure>
+      <figure><video src="video/painting-phoenix.mp4" poster="video/painting-phoenix.jpg" preload="none" controls muted loop playsinline aria-label="Painting a phoenix on a chalkboard business sign"></video><figcaption>Phoenix sign</figcaption></figure>
+      <figure><video src="video/painting-sweet-sixteen.mp4" poster="video/painting-sweet-sixteen.jpg" preload="none" controls muted loop playsinline aria-label="A finished sweet sixteen banner with ribbons and cakes"></video><figcaption>Sweet sixteen</figcaption></figure>
+      <figure><video src="video/painting-mahjong.mp4" poster="video/painting-mahjong.jpg" preload="none" controls muted loop playsinline aria-label="A finished mahjong night banner with lotus flowers and tiles"></video><figcaption>Mahjong night</figcaption></figure>
+      <figure><video src="video/painting-berry-baby.mp4" poster="video/painting-berry-baby.jpg" preload="none" controls muted loop playsinline aria-label="A finished berry sweet baby shower banner"></video><figcaption>Berry sweet baby</figcaption></figure>
     </div>
   </div>
   <dialog id="lightbox" aria-label="Banner photo">
