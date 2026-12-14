@@ -225,6 +225,16 @@ nav .btn{padding:9px 20px}
 .grid figure{margin:0}
 .grid img{width:100%;aspect-ratio:4/3.4;object-fit:cover;border-radius:4px}
 .grid figcaption{margin-top:12px;font-weight:600}
+.grid a{display:block;cursor:zoom-in;border-radius:4px}
+.grid a img{transition:transform .35s ease,box-shadow .35s ease}
+.grid a:hover img{transform:translateY(-3px);box-shadow:0 14px 30px rgba(63,45,38,.18)}
+#lightbox{border:0;padding:0;background:transparent;max-width:min(94vw,1400px);max-height:94vh;overflow:visible}
+#lightbox::backdrop{background:rgba(30,22,18,.86)}
+#lightbox img{display:block;max-width:min(94vw,1400px);max-height:84vh;width:auto;height:auto;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lightbox p{margin:12px 0 0;text-align:center;color:#fff;font-weight:600}
+#lightbox p span{font-weight:400;opacity:.75;margin-left:8px}
+.lb-close{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--paint);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media (max-width:520px){.lb-close{top:-48px;right:0}}
 .grid figcaption span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 @media (max-width:860px){.grid{grid-template-columns:1fr 1fr;gap:20px}}
 /* On phones the gallery becomes a swipeable row */
@@ -233,18 +243,29 @@ nav .btn{padding:9px 20px}
 <section id="work">
   <div class="wrap">
     <div class="head">
-      <div><h2>Recent work</h2><p>A few banners from the last few months.</p></div>
+      <div><h2>Recent work</h2><p>A few favorites from this year. Tap any banner for a closer look.</p></div>
       <a class="btn ghost" href="https://www.instagram.com/signedbysadie/" target="_blank" rel="noopener">More on Instagram</a>
     </div>
     <div class="grid">
-      <figure><img src="img/sweet16.jpg" alt="Sweet sixteen banner with pink bows and smiling cakes" loading="lazy"><figcaption>Sweet sixteen<span>Birthday</span></figcaption></figure>
-      <figure><img src="img/homecoming.jpg" alt="Homecoming 2026 banner with flower bouquets and pink scallops" loading="lazy"><figcaption>Happy homecoming<span>School dance</span></figcaption></figure>
-      <figure><img src="img/halloween.jpg" alt="Halloween banner with bats, spell books and a crystal ball" loading="lazy"><figcaption>Happy Halloween<span>Holiday</span></figcaption></figure>
-      <figure><img src="img/mahjong.jpg" alt="Sadie painting a mahjong welcome banner with a lotus and tiles" loading="lazy"><figcaption>Mahjong night<span>Game night</span></figcaption></figure>
-      <figure><img src="img/phoenix.jpg" alt="Sidewalk sign with a painted phoenix reading We're Open" loading="lazy"><figcaption>Phoenix &amp; Flower<span>Business sign</span></figcaption></figure>
-      <figure><img src="img/kat.jpg" alt="Sadie lettering a name inside a pink ribbon border" loading="lazy"><figcaption>Names and ribbons<span>Custom lettering</span></figcaption></figure>
+      <figure><a href="img/work/kim-19-full.jpg"><img src="img/work/kim-19.jpg" width="800" height="680" alt="Kim turns 19 birthday banner with a tiered cake, crown and pastel stripes" loading="lazy" decoding="async"></a><figcaption>Kim turns 19<span>Birthday</span></figcaption></figure>
+      <figure><a href="img/work/lydia-lemons-full.jpg"><img src="img/work/lydia-lemons.jpg" width="800" height="680" alt="Lydia's Freshly Seven banner with lemons and a yellow and white balloon arch" loading="lazy" decoding="async"></a><figcaption>Freshly seven<span>Birthday</span></figcaption></figure>
+      <figure><a href="img/work/kate-sweet-sixteen-full.jpg"><img src="img/work/kate-sweet-sixteen.jpg" width="800" height="680" alt="Kate's Sweet Sixteen banner with pink ribbons and smiling strawberry cakes" loading="lazy" decoding="async"></a><figcaption>Sweet sixteen<span>Birthday</span></figcaption></figure>
+      <figure><a href="img/work/homecoming-2026-full.jpg"><img src="img/work/homecoming-2026.jpg" width="800" height="680" alt="Happy homecoming 2026 banner with flower bouquets and a pink scalloped border" loading="lazy" decoding="async"></a><figcaption>Happy homecoming<span>School dance</span></figcaption></figure>
+      <figure><a href="img/work/phoenix-and-flower-full.jpg"><img src="img/work/phoenix-and-flower.jpg" width="800" height="680" alt="Chalkboard sidewalk sign with a painted phoenix reading Phoenix and Flower, We're Open" loading="lazy" decoding="async"></a><figcaption>Phoenix &amp; Flower<span>Business sign</span></figcaption></figure>
+      <figure><a href="img/work/halloween-full.jpg"><img src="img/work/halloween.jpg" width="800" height="680" alt="Happy Halloween banner with bats, spell books, a potion bottle and a crystal ball" loading="lazy" decoding="async"></a><figcaption>Happy Halloween<span>Holiday</span></figcaption></figure>
+      <figure><a href="img/work/honey-baby-full.jpg"><img src="img/work/honey-baby.jpg" width="800" height="680" alt="A little honey is on the way baby shower banner with dripping honey, bees and a honeycomb border" loading="lazy" decoding="async"></a><figcaption>A little honey<span>Baby shower</span></figcaption></figure>
+      <figure><a href="img/work/berry-sweet-baby-full.jpg"><img src="img/work/berry-sweet-baby.jpg" width="800" height="680" alt="A berry sweet baby is on the way banner with blueberries, raspberries and white bows" loading="lazy" decoding="async"></a><figcaption>Berry sweet baby<span>Baby shower</span></figcaption></figure>
+      <figure><a href="img/work/lynn-birthday-full.jpg"><img src="img/work/lynn-birthday.jpg" width="800" height="680" alt="Happy birthday Lynn, we love you banner framed with blue hydrangeas" loading="lazy" decoding="async"></a><figcaption>Happy birthday, Lynn<span>Birthday</span></figcaption></figure>
+      <figure><a href="img/work/terres-bookshelf-full.jpg"><img src="img/work/terres-bookshelf.jpg" width="800" height="680" alt="Terre's Bookshelf banner with navy florals hanging under a market tent" loading="lazy" decoding="async"></a><figcaption>Terre&#39;s Bookshelf<span>Business sign</span></figcaption></figure>
+      <figure><a href="img/mahjong.jpg"><img src="img/mahjong.jpg" alt="Sadie painting a mahjong welcome banner with a lotus and tiles" loading="lazy"></a><figcaption>Mahjong night<span>Game night</span></figcaption></figure>
+      <figure><a href="img/kat.jpg"><img src="img/kat.jpg" alt="Sadie lettering a name inside a pink ribbon border" loading="lazy"></a><figcaption>Names and ribbons<span>Custom lettering</span></figcaption></figure>
     </div>
   </div>
+  <dialog id="lightbox" aria-label="Banner photo">
+    <button type="button" class="lb-close" aria-label="Close">&times;</button>
+    <img id="lb-img" alt="">
+    <p id="lb-cap"></p>
+  </dialog>
 </section>
 
 <style>
@@ -374,6 +395,10 @@ footer small a:hover{color:var(--paint);text-decoration:underline}
 <script src="js/config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// ----- gallery lightbox -----
+(()=>{const lb=$('lightbox');if(!lb||!lb.showModal)return;const im=$('lb-img'),cap=$('lb-cap');
+document.querySelectorAll('#work .grid a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=a.querySelector('img'),f=a.closest('figure').querySelector('figcaption');im.src=a.href;im.alt=t.alt;cap.innerHTML=f?f.innerHTML:'';lb.showModal();}));
+lb.addEventListener('click',e=>{if(e.target!==im)lb.close()});lb.addEventListener('close',()=>{im.removeAttribute('src')});})();
 // ----- banner idea generator -----
 const SHAPES={
   heart:'<path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.3 3 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.3 1.7-2 3.2-3.3 5.4-3.3 3.6 0 5.8 3.8 4.2 7.3C19.5 16.4 12 21 12 21z"/>',

@@ -1,6 +1,6 @@
 // Service worker for the studio app. Pages and code are fetched fresh when online
 // and fall back to the saved copy when offline. Order data always comes from the API.
-const CACHE = 'studio-v1';
+const CACHE = 'studio-v2';
 const SHELL = ['./', '../css/app.css', '../js/config.js', '../js/common.js', '../img/logo.jpg',
   '../fonts/bodoni-moda-500.woff2', '../fonts/figtree-400.woff2', '../fonts/figtree-600.woff2', '../fonts/dancing-script-700.woff2',
   '../img/icons/studio-192.png'];
